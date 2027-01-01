@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { api } from '../api/client';
 import ProductCard from './ProductCard';
 import { ProductCardSkeleton } from './Skeleton';
+import Reveal from './Reveal';
 
 /**
  * Horizontal product rail for the home page.
@@ -10,7 +11,7 @@ import { ProductCardSkeleton } from './Skeleton';
  * All five rails ask for the same product list, so they share one cached
  * request from the API client instead of firing five identical fetches.
  */
-const ProductRow = ({ title, section, badgeText }) => {
+const ProductRow = ({ title, section }) => {
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -61,7 +62,7 @@ const ProductRow = ({ title, section, badgeText }) => {
         return (
             <section className="section" style={{ paddingBottom: 0 }}>
                 <div className="container">
-                    <h2 className="section-title">{title}</h2>
+                    <header className="head-row"><h2 className="display">{title}</h2></header>
                     <div style={{ display: 'flex', gap: 24, overflow: 'hidden' }}>
                         {[0, 1, 2, 3].map((i) => (
                             <div key={i} style={{ minWidth: 300, flexShrink: 0 }}><ProductCardSkeleton /></div>
@@ -75,63 +76,25 @@ const ProductRow = ({ title, section, badgeText }) => {
     // An empty section simply doesn't render - no bare heading over a gap.
     if (products.length === 0) return null;
 
-    const arrowStyle = (side, enabled) => ({
-        position: 'absolute',
-        [side]: -18,
-        top: '42%',
-        transform: 'translateY(-50%)',
-        width: 44,
-        height: 44,
-        borderRadius: '50%',
-        backgroundColor: 'var(--color-surface)',
-        border: '1px solid var(--color-border)',
-        display: 'grid',
-        placeItems: 'center',
-        zIndex: 10,
-        boxShadow: 'var(--shadow-sm)',
-        color: 'var(--color-text)',
-        opacity: enabled ? 1 : 0,
-        pointerEvents: enabled ? 'auto' : 'none',
-        transition: 'opacity 200ms ease',
-    });
-
     return (
         <section className="section" style={{ paddingBottom: '2.5rem' }}>
             <div className="container">
-                <header style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '2rem', textAlign: 'center' }}>
-                    {badgeText && <span className="section-eyebrow">{badgeText}</span>}
-                    <h2 className="section-title" style={{ marginBottom: 0 }}>{title}</h2>
+                <header className="head-row">
+                    <h2 className="display">{title}</h2>
+                    {(canScrollLeft || canScrollRight) && (
+                        <div className="head-row__arrows">
+                            <button type="button" className="round-btn" aria-label={`Scroll ${title} left`} disabled={!canScrollLeft} onClick={() => scroll('left')}><ChevronLeft strokeWidth={3} /></button>
+                            <button type="button" className="round-btn" aria-label={`Scroll ${title} right`} disabled={!canScrollRight} onClick={() => scroll('right')}><ChevronRight strokeWidth={3} /></button>
+                        </div>
+                    )}
                 </header>
 
-                <div style={{ position: 'relative' }}>
-                    {/* Hidden on small screens: the arrows sit outside the
-                        container and pushed the page 3px wider than the
-                        viewport, and touch users swipe the rail anyway. */}
-                    <button type="button" aria-label="Scroll left" className="rail-arrow" onClick={() => scroll('left')} style={arrowStyle('left', canScrollLeft)}>
-                        <ChevronLeft size={22} />
-                    </button>
-                    <button type="button" aria-label="Scroll right" className="rail-arrow" onClick={() => scroll('right')} style={arrowStyle('right', canScrollRight)}>
-                        <ChevronRight size={22} />
-                    </button>
-
-                    <div
-                        ref={scrollRef}
-                        className="no-scrollbar"
-                        style={{
-                            display: 'flex',
-                            gap: 24,
-                            overflowX: 'auto',
-                            paddingBottom: 16,
-                            scrollSnapType: 'x mandatory',
-                            WebkitOverflowScrolling: 'touch',
-                        }}
-                    >
-                        {products.map((product) => (
-                            <div key={product._id} style={{ minWidth: 'min(300px, 78vw)', flexShrink: 0, scrollSnapAlign: 'start' }}>
-                                <ProductCard {...product} />
-                            </div>
-                        ))}
-                    </div>
+                <div ref={scrollRef} className="rail no-scrollbar">
+                    {products.map((product, i) => (
+                        <Reveal key={product._id} delay={Math.min(i, 4) * 80}>
+                            <ProductCard {...product} />
+                        </Reveal>
+                    ))}
                 </div>
             </div>
         </section>

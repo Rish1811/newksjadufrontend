@@ -110,50 +110,30 @@ const LoginForm = () => {
     });
 
     return (
-        <div
-            style={{
-                minHeight: '100dvh',
-                display: 'grid',
-                placeItems: 'center',
-                padding: 20,
-                background: 'radial-gradient(circle at 50% 30%, #17203f 0%, #080b16 100%)',
-                position: 'relative',
-            }}
-        >
-            <div
-                style={{
-                    width: '100%',
-                    maxWidth: 460,
-                    backgroundColor: 'rgba(20, 24, 40, 0.82)',
-                    backdropFilter: 'blur(20px)',
-                    borderRadius: 28,
-                    padding: 'clamp(24px, 5vw, 40px)',
-                    border: '1px solid rgba(255,255,255,0.09)',
-                    boxShadow: '0 25px 50px -12px rgba(0,0,0,0.55)',
-                    color: '#fff',
-                }}
-            >
+        <div className="login">
+            <img className="login__bottle login__bottle--l" src="/cut/floor.webp" alt="" />
+            <img className="login__bottle login__bottle--r" src="/cut/glass.webp" alt="" />
+            <div className="login__card">
                 <Link
                     to="/"
                     aria-label="Back to the store"
                     style={{
                         position: 'absolute', top: 24, right: 24,
-                        backgroundColor: 'rgba(255,255,255,0.07)',
-                        width: 34, height: 34, borderRadius: '50%',
-                        display: 'grid', placeItems: 'center', color: '#fff',
+                        width: 40, height: 40, borderRadius: 13, border: '2.5px solid var(--line)',
+                        display: 'grid', placeItems: 'center', fontWeight: 800,
                     }}
                 >
                     ✕
                 </Link>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 28 }}>
-                    <img src="/logo.png" alt="" width="40" height="40" style={{ height: 40, width: 'auto' }} />
-                    <span style={{ fontFamily: "'Outfit', sans-serif", fontSize: '1.35rem', fontWeight: 800 }}>K'S JADU</span>
+                    <img src="/cut/logo.webp" alt="" width="44" height="45" />
+                    <span className="brand-name" style={{ fontSize: '1.6rem' }}>K'S JADU</span>
                 </div>
 
                 <div
                     role="tablist"
-                    style={{ display: 'flex', backgroundColor: 'rgba(0,0,0,0.35)', padding: 4, borderRadius: 22, width: 'fit-content', marginBottom: 26 }}
+                    style={{ display: 'flex', backgroundColor: 'var(--color-surface-sunken)', border: '2.5px solid var(--line)', padding: 4, borderRadius: 17, width: 'fit-content', marginBottom: 26 }}
                 >
                     {[[true, 'Sign in'], [false, 'Sign up']].map(([mode, label]) => (
                         <button
@@ -164,11 +144,11 @@ const LoginForm = () => {
                             onClick={() => { setIsLogin(mode); setErrors({}); }}
                             style={{
                                 padding: '8px 22px',
-                                borderRadius: 20,
-                                backgroundColor: isLogin === mode ? 'rgba(255,255,255,0.13)' : 'transparent',
-                                color: isLogin === mode ? '#fff' : '#8a93a8',
-                                fontSize: 14,
-                                fontWeight: 600,
+                                borderRadius: 11,
+                                backgroundColor: isLogin === mode ? 'var(--lemon)' : 'transparent',
+                                color: isLogin === mode ? 'var(--ink)' : 'var(--color-text-muted)',
+                                fontSize: 15,
+                                fontWeight: 800,
                             }}
                         >
                             {label}
@@ -176,7 +156,7 @@ const LoginForm = () => {
                     ))}
                 </div>
 
-                <h1 style={{ fontSize: 22, fontWeight: 700, marginBottom: 24 }}>
+                <h1 className="section-title" style={{ fontSize: '2.1rem', marginBottom: 20 }}>
                     {isLogin ? 'Welcome back' : 'Create your account'}
                 </h1>
 
@@ -185,7 +165,7 @@ const LoginForm = () => {
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                             <div>
                                 <input
-                                    className="input" style={darkInput} autoComplete="given-name"
+                                    className="input" autoComplete="given-name"
                                     placeholder="First name" aria-label="First name"
                                     value={formData.firstName}
                                     onChange={(e) => setField('firstName', e.target.value)}
@@ -193,7 +173,7 @@ const LoginForm = () => {
                                 {errors.firstName && <span style={errorText}>{errors.firstName}</span>}
                             </div>
                             <input
-                                className="input" style={darkInput} autoComplete="family-name"
+                                className="input" autoComplete="family-name"
                                 placeholder="Last name" aria-label="Last name"
                                 value={formData.lastName}
                                 onChange={(e) => setField('lastName', e.target.value)}
@@ -203,7 +183,7 @@ const LoginForm = () => {
 
                     <div>
                         <input
-                            className="input" style={darkInput} type="email" autoComplete="email"
+                            className="input" type="email" autoComplete="email"
                             placeholder="Enter your email" aria-label="Email address"
                             value={formData.email}
                             onChange={(e) => setField('email', e.target.value)}
@@ -214,7 +194,7 @@ const LoginForm = () => {
                     {!isLogin && (
                         <div>
                             <input
-                                className="input" style={darkInput} type="tel" inputMode="numeric" maxLength={10}
+                                className="input" type="tel" inputMode="numeric" maxLength={10}
                                 autoComplete="tel" placeholder="Mobile number (optional)" aria-label="Mobile number"
                                 value={formData.phone}
                                 onChange={(e) => setField('phone', e.target.value.replace(/\D/g, ''))}
@@ -226,7 +206,7 @@ const LoginForm = () => {
                     <div>
                         <div style={{ position: 'relative' }}>
                             <input
-                                className="input" style={{ ...darkInput, paddingRight: 68 }}
+                                className="input" style={{ paddingRight: 72 }}
                                 type={showPassword ? 'text' : 'password'}
                                 autoComplete={isLogin ? 'current-password' : 'new-password'}
                                 placeholder={isLogin ? 'Your password' : 'At least 8 characters'}
@@ -237,7 +217,7 @@ const LoginForm = () => {
                             <button
                                 type="button"
                                 onClick={() => setShowPassword((v) => !v)}
-                                style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', color: '#8a93a8', fontSize: 12, fontWeight: 600 }}
+                                style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', color: 'var(--color-text-muted)', fontSize: 13, fontWeight: 800 }}
                             >
                                 {showPassword ? 'HIDE' : 'SHOW'}
                             </button>
@@ -248,32 +228,23 @@ const LoginForm = () => {
                     <button
                         type="submit"
                         disabled={submitting}
-                        style={{
-                            backgroundColor: '#fff', color: '#0b0f1a', padding: 14,
-                            borderRadius: 12, fontSize: 15, fontWeight: 700, marginTop: 6,
-                            opacity: submitting ? 0.7 : 1,
-                        }}
+                        className="btn btn-primary btn-lg btn-block"
                     >
                         {submitting ? 'Please wait…' : isLogin ? 'Sign in' : 'Create account'}
                     </button>
                 </form>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '26px 0' }}>
-                    <span style={{ flex: 1, height: 1, backgroundColor: 'rgba(255,255,255,0.1)' }} />
-                    <span style={{ color: '#5b6478', fontSize: 11, fontWeight: 700, letterSpacing: 1 }}>OR CONTINUE WITH</span>
-                    <span style={{ flex: 1, height: 1, backgroundColor: 'rgba(255,255,255,0.1)' }} />
+                    <span style={{ flex: 1, height: 1, backgroundColor: 'var(--color-border-strong)' }} />
+                    <span style={{ color: 'var(--color-text-muted)', fontSize: 14, fontWeight: 600 }}>or continue with</span>
+                    <span style={{ flex: 1, height: 1, backgroundColor: 'var(--color-border-strong)' }} />
                 </div>
 
                 <button
                     type="button"
                     onClick={() => loginWithGoogle()}
                     disabled={submitting}
-                    style={{
-                        width: '100%', backgroundColor: 'rgba(255,255,255,0.06)',
-                        border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12,
-                        padding: 13, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        gap: 10, color: '#fff', fontWeight: 600, fontSize: 14,
-                    }}
+                    className="btn btn-outline btn-block"
                 >
                     <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
                         <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
@@ -284,9 +255,9 @@ const LoginForm = () => {
                     Google
                 </button>
 
-                <p style={{ color: '#5b6478', fontSize: 12, textAlign: 'center', marginTop: 26, lineHeight: 1.5 }}>
+                <p style={{ color: 'var(--color-text-muted)', fontSize: 13, textAlign: 'center', marginTop: 26, lineHeight: 1.5 }}>
                     By continuing you agree to our{' '}
-                    <Link to="/policy/terms-of-service" style={{ color: '#8a93a8', textDecoration: 'underline' }}>Terms of Service</Link>.
+                    <Link to="/policy/terms-of-service" style={{ color: 'inherit', textDecoration: 'underline' }}>Terms of Service</Link>.
                 </p>
             </div>
         </div>
@@ -304,18 +275,11 @@ const Login = () => (
     </GoogleOAuthProvider>
 );
 
-const darkInput = {
-    backgroundColor: 'rgba(255,255,255,0.05)',
-    border: '1px solid rgba(255,255,255,0.1)',
-    color: '#fff',
-    fontSize: 14,
-};
-
 const errorText = {
     display: 'block',
     marginTop: 6,
-    fontSize: 12,
-    color: '#fca5a5',
+    fontSize: 13,
+    color: 'var(--color-danger)',
     fontWeight: 600,
 };
 

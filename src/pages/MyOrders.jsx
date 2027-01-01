@@ -98,7 +98,7 @@ const MyOrders = () => {
     if (!user) return null;
 
     return (
-        <div className="container" style={{ padding: '2.5rem 1rem 4rem', maxWidth: 1000 }}>
+        <div className="container" style={{ paddingBlock: '2.5rem 4rem', maxWidth: 1000 }}>
             <header style={{ marginBottom: '2rem' }}>
                 <h1 style={{ fontSize: 'clamp(1.6rem, 4vw, 2.2rem)', fontWeight: 800 }}>Your orders</h1>
                 <p style={{ color: 'var(--color-text-muted)' }}>Track deliveries and reorder your favourites.</p>

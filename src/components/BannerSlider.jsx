@@ -30,8 +30,10 @@ const BannerSlider = () => {
     const go = (delta) => setCurrentIndex((i) => (i + delta + banners.length) % banners.length);
 
     return (
+        <div className="promo"><div className="container">
         <section
             ref={containerRef}
+            className="promo__frame"
             aria-roledescription="carousel"
             aria-label="Promotions"
             onMouseEnter={() => setPaused(true)}
@@ -131,6 +133,7 @@ const BannerSlider = () => {
                 </div>
             )}
         </section>
+        </div></div>
     );
 };
 

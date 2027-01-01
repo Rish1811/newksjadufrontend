@@ -3,6 +3,9 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client';
 import ProductCard from './ProductCard';
 import { ProductGridSkeleton } from './Skeleton';
+import PageHero from './PageHero';
+import Reveal from './Reveal';
+import { LINEUP, toneFor } from '../data/lineup';
 
 /**
  * The catalogue grid used by the Shop page.
@@ -16,6 +19,7 @@ const ProductGrid = ({ title, subtitle, showViewAll = false }) => {
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [categories, setCategories] = useState([]);
 
     const category = searchParams.get('category');
     const keyword = searchParams.get('keyword');
@@ -43,14 +47,32 @@ const ProductGrid = ({ title, subtitle, showViewAll = false }) => {
         return () => controller.abort();
     }, [category, keyword]);
 
+    useEffect(() => {
+        api.get('/api/categories', { auth: false })
+            .then((data) => setCategories(Array.isArray(data) ? data : []))
+            .catch(() => setCategories([]));
+    }, []);
+
+    const same = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();
+    const star = LINEUP.find((p) => same(p.category, category)) || LINEUP[0];
+
     const heading = title || (keyword ? `Results for “${keyword}”` : category || 'All products');
 
     return (
-        <section className="section" style={{ paddingTop: '2rem' }}>
+        <>
+        {/* Keyed so the bottle drops in again when the category changes. */}
+        <PageHero key={category || 'all'} title={<span style={{ textTransform: category ? 'capitalize' : 'none' }}>{heading}</span>} text={subtitle} tone={category ? toneFor(category) : LINEUP[0].tone} img={star.img}>
+            {categories.length > 0 && (
+                <nav className="filters" aria-label="Filter by category">
+                    <Link to="/shop" className={`chip ${!category && !keyword ? 'is-on' : ''}`}>All</Link>
+                    {categories.map((c) => (
+                        <Link key={c._id} to={`/shop?category=${encodeURIComponent(c.name)}`} className={`chip ${same(c.name, category) ? 'is-on' : ''}`} aria-current={same(c.name, category) ? 'page' : undefined}>{c.name}</Link>
+                    ))}
+                </nav>
+            )}
+        </PageHero>
+        <section className="section" style={{ paddingTop: '1rem' }}>
             <div className="container">
-                <h2 className="section-title">{heading}</h2>
-                {subtitle && <p className="section-subtitle">{subtitle}</p>}
-
                 {loading ? (
                     <ProductGridSkeleton count={8} />
                 ) : error ? (
@@ -75,7 +97,7 @@ const ProductGrid = ({ title, subtitle, showViewAll = false }) => {
                     </div>
                 ) : (
                     <div className="responsive-grid">
-                        {products.map((product) => <ProductCard key={product._id} {...product} />)}
+                        {products.map((product, i) => <Reveal key={product._id} delay={(i % 4) * 70}><ProductCard {...product} /></Reveal>)}
                     </div>
                 )}
 
@@ -86,6 +108,7 @@ const ProductGrid = ({ title, subtitle, showViewAll = false }) => {
                 )}
             </div>
         </section>
+        </>
     );
 };
 

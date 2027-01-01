@@ -1,94 +1,116 @@
-import React from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Pause, Play } from 'lucide-react';
+import { LINEUP } from '../data/lineup';
+import { prefersReducedMotion } from '../hooks/useMotion';
+import Germ from './Germ';
 
-const Hero = () => {
+const CYCLE_MS = 5200;
+
+/* Where the germs loiter, as a share of the stage. */
+const SPOTS = [
+    { left: '5%', top: '56%', size: 92, shape: 0 },
+    { left: '76%', top: '60%', size: 104, shape: 1 },
+    { left: '15%', top: '17%', size: 64, shape: 2 },
+    { left: '80%', top: '24%', size: 72, shape: 0 },
+    { left: '24%', top: '80%', size: 58, shape: 1 },
+];
+
+/** `live` turns on once the landing intro has wiped the glass clean. */
+const Hero = ({ live = true }) => {
+    const [index, setIndex] = useState(0);
+    const [playing, setPlaying] = useState(() => !prefersReducedMotion());
+    const [hidden, setHidden] = useState(false);
+    const product = LINEUP[index];
+    const running = live && playing && !hidden;
+
+    useEffect(() => {
+        const onVis = () => setHidden(document.hidden);
+        document.addEventListener('visibilitychange', onVis);
+        return () => document.removeEventListener('visibilitychange', onVis);
+    }, []);
+
+    useEffect(() => {
+        if (!running) return undefined;
+        const t = setTimeout(() => setIndex((i) => (i + 1) % LINEUP.length), CYCLE_MS);
+        return () => clearTimeout(t);
+    }, [index, running]);
+
+    const choose = useCallback((i) => setIndex(i), []);
+
     return (
-        <section className="hero-section">
-            <div className="container hero-container">
-                <div className="hero-content" style={{ maxWidth: '500px', zIndex: 2 }}>
-                    <span style={{
-                        color: 'var(--color-secondary)',
-                        textTransform: 'uppercase',
-                        letterSpacing: '2px',
-                        fontWeight: 'bold',
-                        fontSize: '0.9rem',
-                        marginBottom: '1rem',
-                        display: 'block'
-                    }}>
-                        Plant-Based Power
-                    </span>
-                    <h1 style={{
-                        fontSize: '3.5rem',
-                        color: 'var(--color-primary)',
-                        lineHeight: 1.1,
-                        marginBottom: '1.5rem'
-                    }}>
-                        Tough on Stains, <br /> Safe for Loved Ones.
+        <section className={`hero ${live ? 'is-live' : ''}`} style={{ '--tone': product.tone }}>
+            <div className="hero__panel" aria-hidden="true" />
+
+            <div className="container hero__grid">
+                <div className="hero__copy">
+                    <h1 className="hero__title">
+                        <span>Stains vanish.</span>
+                        <span>{"That's the "} <em className="sticker">jadu.</em></span>
                     </h1>
-                    <p style={{
-                        fontSize: '1.1rem',
-                        color: 'var(--color-text-light)',
-                        marginBottom: '2rem'
-                    }}>
-                        Experience the power of nature with our range of toxin-free, eco-friendly cleaning products designed for modern homes.
+                    <p className="hero__lede">
+                        Plant-based cleaners that are tough on stains and safe for loved ones, made for modern homes.
                     </p>
-                    <Link to="/shop" className="btn btn-primary">Shop Bestsellers</Link>
-                </div>
+                    <div className="hero__actions">
+                        <Link to="/shop" className="btn btn-primary btn-lg">Shop the range</Link>
+                        <Link to="/ingredients" className="text-link">See what’s inside</Link>
+                    </div>
 
-                <div className="hero-image" style={{
-                    position: 'relative',
-                    width: '50%',
-                    height: '600px',
-                    display: 'flex',
-                    justifyContent: 'center',
-                    alignItems: 'center'
-                }}>
-                    <div className="orbit-container">
-                        {/* Background Bubbles */}
-                        {[...Array(15)].map((_, i) => {
-                            const size = Math.random() * 30 + 10; // 10px to 40px
-                            const isDark = Math.random() > 0.5;
-                            const color = isDark ? 'rgb(0, 0, 80)' : 'rgb(0, 0, 128)';
-                            const duration = Math.random() * 5 + 3; // 3s to 8s
-                            const delay = Math.random() * 5;
-                            const left = Math.random() * 100; // 0% to 100% relative to container
-                            const top = Math.random() * 80 + 20; // Start lower down
-
-                            return (
-                                <div key={`bubble-${i}`} className="background-bubble" style={{
-                                    width: `${size}px`,
-                                    height: `${size}px`,
-                                    background: color,
-                                    left: `${left}%`,
-                                    top: `${top}%`,
-                                    animationDuration: `${duration}s`,
-                                    animationDelay: `-${delay}s` // Negative delay to start mid-animation
-                                }}></div>
-                            );
-                        })}
-
-                        {/* Center Logo */}
-                        <div className="center-logo">
-                            <img src="/logo.png" alt="K'S JADU" style={{ width: '80%', height: 'auto' }} />
-                        </div>
-
-                        <div className="orbit-ring">
-                            {[
-                                "/product-sanitizer.png",
-                                "/product-black-cleaner.png",
-                                "/product-dishwash.png",
-                                "/product-floor-cleaner.png",
-                                "/product-glass-cleaner.png",
-                                "/product-new-handwash.png"
-                            ].map((imgSrc, index) => (
-                                <div key={index} className="orbit-item">
-                                    <img src={imgSrc} alt={`Product ${index + 1}`} />
-                                </div>
+                    <div className="hero__picker">
+                        <div className="hero__chips" role="group" aria-label="Choose a product to preview">
+                            {LINEUP.map((p, i) => (
+                                <button
+                                    key={p.key}
+                                    type="button"
+                                    className={`chip ${i === index ? 'is-on' : ''} ${i === index && running ? 'is-filling' : ''}`}
+                                    style={{ '--chip': p.tone, '--cycle': `${CYCLE_MS}ms` }}
+                                    aria-pressed={i === index}
+                                    onClick={() => choose(i)}
+                                >
+                                    <span>{p.chip}</span>
+                                </button>
                             ))}
+                        </div>
+                        <div className="hero__now">
+                            <Link className="text-link" to={`/shop?category=${encodeURIComponent(product.category)}`}>{product.name}</Link>
+                            <button
+                                type="button"
+                                className="icon-btn icon-btn--sm"
+                                onClick={() => setPlaying((v) => !v)}
+                                aria-label={playing ? 'Pause the product tour' : 'Play the product tour'}
+                            >
+                                {playing ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" />}
+                            </button>
                         </div>
                     </div>
                 </div>
+
+                <div className="hero__stage">
+                    {/* Remounting on key change replays the entrance. */}
+                    <div className="hero__scene" key={product.key}>
+                        <span className="hero__burst" aria-hidden="true">
+                            {Array.from({ length: 14 }, (_, i) => <i key={i} style={{ '--a': `${i * 25.7}deg`, '--s': 0.6 + ((i * 7) % 5) / 5 }} />)}
+                        </span>
+                        {SPOTS.map((s, i) => (
+                            <Germ
+                                key={i}
+                                colour={product.germ}
+                                size={s.size}
+                                shape={s.shape}
+                                delay={350 + i * 110}
+                                style={{ left: s.left, top: s.top }}
+                            />
+                        ))}
+                        <span className="hero__shadow" aria-hidden="true" />
+                        <img className="hero__bottle" src={product.img} alt={product.name} style={{ aspectRatio: product.ratio }} fetchPriority={index === 0 ? 'high' : 'auto'} />
+                        <span className="tag tag--a">{product.tags[0]}</span>
+                        <span className="tag tag--b">{product.tags[1]}</span>
+                    </div>
+                </div>
             </div>
+
+            {/* Fetch the other bottles quietly so switching never flashes. */}
+            {live && <div hidden>{LINEUP.slice(1).map((p) => <img key={p.key} src={p.img} alt="" loading="eager" fetchPriority="low" />)}</div>}
         </section>
     );
 };

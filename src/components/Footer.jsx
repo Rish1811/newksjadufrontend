@@ -5,9 +5,9 @@ import { useApp } from '../context/AppContext';
 
 const SHOP_LINKS = [
     ['Dishwash', '/shop?category=dishwash'],
-    ['Floor Cleaner', '/shop?category=Floor%20cleaner'],
-    ['HandCare', '/shop?category=handwash'],
-    ['Toilet Cleaner', '/shop?category=Toilet%20cleaner'],
+    ['Floor cleaner', '/shop?category=Floor%20cleaner'],
+    ['Hand wash', '/shop?category=handwash'],
+    ['Toilet cleaner', '/shop?category=Toilet%20cleaner'],
 ];
 
 const COMPANY_LINKS = [
@@ -22,6 +22,9 @@ const POLICY_LINKS = [
     ['Refund & Return Policy', '/policy/refund-policy'],
     ['Privacy Policy', '/policy/privacy-policy'],
 ];
+
+/* Deterministic bubbles: [x, y, radius]. */
+const FOAM = Array.from({ length: 46 }, (_, i) => [i * 32.5 - 8, 2 + ((i * 29) % 17), 24 + ((i * 17) % 23)]);
 
 const Footer = () => {
     const { toast } = useApp();
@@ -74,73 +77,64 @@ const Footer = () => {
         }
     };
 
-    const linkStyle = { color: '#dbe3ee', transition: 'color 180ms' };
-
     return (
-        <footer style={{ backgroundColor: '#101c4e', color: '#fff', padding: '4rem 0 2rem', marginTop: 'auto' }}>
+        <footer className="footer">
+            {/* Soap suds running along the top edge. */}
+            <svg className="footer__foam" viewBox="0 0 1440 74" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+                <g fill="#fff" stroke="#0b1450" strokeWidth="3">
+                    {FOAM.map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} />)}
+                </g>
+            </svg>
+
             <div className="container">
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '2.5rem', marginBottom: '3rem' }}>
+                <div className="footer__grid">
                     <div>
-                        <h3 style={{ fontSize: '1.35rem', marginBottom: '1.2rem', display: 'flex', alignItems: 'center', gap: 10 }}>
-                            <img src="/logo.png" alt="" width="30" height="30" style={{ height: 30, width: 'auto', filter: 'brightness(0) invert(1)' }} />
-                            K'S JADU
-                        </h3>
-                        <p style={{ color: '#a0b4cc', lineHeight: 1.7, fontSize: '0.9rem' }}>
+                        <Link to="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 12 }}>
+                            <span style={{ display: 'grid', placeItems: 'center', width: 58, height: 58, borderRadius: 18, background: '#fff' }}>
+                                <img src="/cut/logo.webp" alt="" width="44" height="45" />
+                            </span>
+                            <span style={{ fontFamily: 'var(--display-font)', fontSize: '1.9rem' }}>K'S JADU</span>
+                        </Link>
+                        <p style={{ color: '#dbe6ff', marginTop: '1rem', maxWidth: '24em' }}>
                             Plant-based cleaning products that are safe for your family and kind to the planet.
                         </p>
                     </div>
 
                     {[['Shop', SHOP_LINKS], ['Company', COMPANY_LINKS], ['Policies', POLICY_LINKS]].map(([heading, links]) => (
                         <nav key={heading} aria-label={heading}>
-                            <h4 style={{ marginBottom: '1.1rem', color: '#6cbf84', fontSize: '1rem' }}>{heading}</h4>
-                            <ul style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem', fontSize: '0.9rem' }}>
-                                {links.map(([label, to]) => (
-                                    <li key={label}>
-                                        {/* These were plain <li> text before, so none of them
-                                            were clickable despite looking like navigation. */}
-                                        <Link to={to} style={linkStyle} className="footer-link">{label}</Link>
-                                    </li>
-                                ))}
+                            <h3>{heading}</h3>
+                            <ul style={{ display: 'grid', gap: '0.65rem' }}>
+                                {links.map(([label, to]) => <li key={label}><Link to={to} className="footer-link">{label}</Link></li>)}
                                 {heading === 'Company' && (
-                                    <li>
-                                        <button type="button" onClick={() => setContactOpen(true)} style={{ ...linkStyle, fontSize: '0.9rem' }} className="footer-link">
-                                            Contact Us
-                                        </button>
-                                    </li>
+                                    <li><button type="button" onClick={() => setContactOpen(true)} className="footer-link">Contact us</button></li>
                                 )}
                             </ul>
                         </nav>
                     ))}
 
                     <div>
-                        <h4 style={{ marginBottom: '1.1rem', color: '#6cbf84', fontSize: '1rem' }}>Stay Clean</h4>
-                        <p style={{ marginBottom: '0.9rem', color: '#a0b4cc', fontSize: '0.9rem' }}>
-                            Subscribe for offers and new launches.
-                        </p>
-                        <form onSubmit={handleSubscribe} style={{ display: 'flex' }}>
+                        <h3>Stay clean</h3>
+                        <p style={{ marginBottom: '0.9rem', color: '#dbe6ff' }}>Subscribe for offers and new launches.</p>
+                        <form onSubmit={handleSubscribe} className="footer__news">
                             <input
                                 type="email"
                                 placeholder="Enter your email"
                                 aria-label="Email address for newsletter"
                                 value={newsletterEmail}
                                 onChange={(e) => setNewsletterEmail(e.target.value)}
-                                style={{ padding: 10, borderRadius: '8px 0 0 8px', border: 'none', width: '100%', minWidth: 0, outline: 'none' }}
                             />
-                            <button
-                                type="submit"
-                                disabled={subscribing}
-                                style={{ backgroundColor: '#6cbf84', color: '#101c4e', padding: '10px 16px', borderRadius: '0 8px 8px 0', fontWeight: 700, whiteSpace: 'nowrap' }}
-                            >
-                                {subscribing ? '…' : 'Subscribe'}
-                            </button>
+                            <button type="submit" disabled={subscribing}>{subscribing ? 'Sending' : 'Subscribe'}</button>
                         </form>
                     </div>
                 </div>
 
-                <div style={{ borderTop: '1px solid rgba(255,255,255,0.12)', paddingTop: '1.75rem', textAlign: 'center', color: '#7ba1c7', fontSize: '0.85rem' }}>
-                    © {new Date().getFullYear()} K'S JADU. All rights reserved.
+                <div className="footer__base">
+                    <span>© {new Date().getFullYear()} K'S JADU. All rights reserved.</span>
+                    {/* A real page load, so the intro starts from a clean slate. */}
+                    <a href="/?intro=1" className="footer-link">Replay the glass cleaning</a>
                 </div>
             </div>
+            <span className="footer__word" aria-hidden="true">K'S JADU</span>
 
             {isContactOpen && (
                 <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && setContactOpen(false)}>
@@ -192,7 +186,6 @@ const Footer = () => {
                 </div>
             )}
 
-            <style>{`.footer-link:hover { color: #6cbf84 !important; }`}</style>
         </footer>
     );
 };

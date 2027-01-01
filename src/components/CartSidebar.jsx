@@ -228,8 +228,8 @@ const CartSidebar = () => {
                             <div className="no-scrollbar" style={{ display: 'flex', gap: '1rem', overflowX: 'auto', paddingBottom: 4 }}>
                                 {visibleSuggestions.map((product) => (
                                     <div key={product._id} style={{ minWidth: 150, display: 'flex', flexDirection: 'column' }}>
-                                        <div style={{ height: 84, display: 'grid', placeItems: 'center', marginBottom: 8, backgroundColor: 'var(--color-surface-alt)', borderRadius: 'var(--radius-md)', padding: 8 }}>
-                                            <img src={imageUrl(product.image)} alt={product.name} loading="lazy" decoding="async" style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }} />
+                                        <div style={{ height: 84, marginBottom: 8, backgroundColor: 'var(--color-surface-alt)', borderRadius: 'var(--radius-md)', padding: 8 }}>
+                                            <img src={imageUrl(product.image)} alt={product.name} loading="lazy" decoding="async" style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain' }} />
                                         </div>
                                         <h4 style={{ fontSize: '0.75rem', fontWeight: 600, height: '2.4em', overflow: 'hidden', marginBottom: 2 }}>{product.name}</h4>
                                         <p style={{ fontSize: '0.85rem', fontWeight: 700, marginBottom: 8 }}>{formatPrice(product.price)}</p>

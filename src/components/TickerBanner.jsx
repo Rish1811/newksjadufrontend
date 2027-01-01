@@ -33,13 +33,14 @@ const TickerBanner = () => {
     return (
         <div
             style={{
-                backgroundColor: '#8e59a6',
-                color: '#fff',
+                backgroundColor: 'var(--sky)',
+                color: 'var(--ink)',
+                borderBottom: '3px solid var(--line)',
                 padding: '9px 0',
                 overflow: 'hidden',
                 whiteSpace: 'nowrap',
                 fontSize: '0.92rem',
-                fontWeight: 500,
+                fontWeight: 700,
                 position: 'relative',
                 zIndex: 1000,
             }}

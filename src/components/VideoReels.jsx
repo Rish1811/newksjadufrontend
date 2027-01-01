@@ -52,11 +52,9 @@ const VideoReels = () => {
     if (loading || videos.length === 0) return null;
 
     return (
-        <section className="section" style={{ backgroundColor: 'var(--color-bg)' }}>
+        <section className="section" >
             <div className="container">
-                <header style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
-                    <h2 className="section-title" style={{ marginBottom: 0 }}>Our Happy Families</h2>
-                </header>
+                <header className="head-row"><h2 className="display">Our happy families</h2></header>
 
                 <div
                     className="no-scrollbar"
@@ -71,7 +69,8 @@ const VideoReels = () => {
                                     minWidth: 'min(290px, 78vw)',
                                     aspectRatio: '9 / 16',
                                     maxHeight: 520,
-                                    borderRadius: 22,
+                                    borderRadius: 26,
+                                    border: '3px solid var(--line)',
                                     overflow: 'hidden',
                                     position: 'relative',
                                     flexShrink: 0,

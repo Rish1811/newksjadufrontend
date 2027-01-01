@@ -1,11 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import Germ from '../components/Germ';
 
 const NotFound = () => (
     <div className="container">
         <div className="state-panel" style={{ minHeight: '60vh' }}>
-            <div className="state-panel__icon">🧭</div>
-            <h1 className="state-panel__title">Page not found</h1>
+            <div className="hero is-live" style={{ position: 'relative', width: 150, height: 150, background: 'none', overflow: 'visible' }}><Germ colour="#ffb24d" size={150} shape={1} style={{ left: 0, top: 0 }} /></div>
+            <h1 className="section-title">This page got wiped.</h1>
             <p className="state-panel__text">
                 The page you were looking for has moved or never existed.
             </p>

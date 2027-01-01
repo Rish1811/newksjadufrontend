@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import API_BASE from '../config';
+import PageHero from '../components/PageHero';
+import { byKey } from '../data/lineup';
 
 const Wholesale = () => {
     const [formData, setFormData] = useState({
@@ -41,81 +43,40 @@ const Wholesale = () => {
         }
     };
 
+    const set = (key) => (e) => setFormData((f) => ({ ...f, [key]: e.target.value }));
+
     return (
-        <div className="container" style={{ padding: '4rem 0', maxWidth: '600px', minHeight: '80vh' }}>
-            <h1 className="section-title">Partner With Us</h1>
-            <p className="section-subtitle">Interested in stocking K'S JADU products? Get in touch!</p>
-
-            {submitStatus === 'success' ? (
-                <div style={{ textAlign: 'center', padding: '3rem', backgroundColor: '#f0f9f0', borderRadius: '12px', border: '1px solid #d4edda' }}>
-                    <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>✅</div>
-                    <h2 style={{ color: '#28a745', marginBottom: '1rem' }}>Request Received!</h2>
-                    <p style={{ color: '#155724' }}>Thank you for your interest in K'S JADU wholesale. We will review your request and get back to you at {formData.email} soon.</p>
-                    <button
-                        onClick={() => setSubmitStatus(null)}
-                        style={{ marginTop: '1.5rem', padding: '10px 20px', backgroundColor: 'rgb(0, 0, 128)', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer' }}
-                    >
-                        Send Another Inquiry
-                    </button>
-                </div>
-            ) : (
-                <form
-                    onSubmit={handleSubmit}
-                    style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', backgroundColor: '#f9f9f9', padding: '2.5rem', borderRadius: '15px', boxShadow: '0 10px 30px rgba(0,0,0,0.05)', border: '1px solid #eee' }}
-                >
-                    <div>
-                        <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold', color: 'rgb(0, 0, 128)' }}>Business Name</label>
-                        <input
-                            type="text" required
-                            placeholder="Enter your company name"
-                            value={formData.businessName}
-                            onChange={(e) => setFormData({ ...formData, businessName: e.target.value })}
-                            style={{ width: '100%', padding: '12px', border: '1px solid #ddd', borderRadius: '8px', outline: 'none' }}
-                        />
+        <>
+            <PageHero title="Stock the magic." text="Interested in selling K'S JADU products? Tell us what you need and we will get in touch." tone={byKey.black.tone} img={byKey.black.img} />
+            <div className="container section" style={{ maxWidth: 720, paddingTop: '1rem' }}>
+                {submitStatus === 'success' ? (
+                    <div className="card state-panel" role="status">
+                        <h2 className="section-title">Request received</h2>
+                        <p className="state-panel__text">Thank you for your interest in K'S JADU wholesale. We will review your request and reply by email soon.</p>
+                        <button type="button" className="btn btn-primary" onClick={() => setSubmitStatus(null)}>Send another inquiry</button>
                     </div>
-                    <div>
-                        <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold', color: 'rgb(0, 0, 128)' }}>Business Email Address</label>
-                        <input
-                            type="email" required
-                            placeholder="email@company.com"
-                            value={formData.email}
-                            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                            style={{ width: '100%', padding: '12px', border: '1px solid #ddd', borderRadius: '8px', outline: 'none' }}
-                        />
-                    </div>
-                    <div>
-                        <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold', color: 'rgb(0, 0, 128)' }}>Detailed Inquiry (Products/Quantity)</label>
-                        <textarea
-                            rows="5" required
-                            placeholder="Please mention products and approximate quantities you're looking for..."
-                            value={formData.message}
-                            onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                            style={{ width: '100%', padding: '12px', border: '1px solid #ddd', borderRadius: '8px', outline: 'none', resize: 'none' }}
-                        ></textarea>
-                    </div>
-
-                    <button
-                        type="submit"
-                        disabled={submitStatus === 'sending'}
-                        className="btn btn-primary"
-                        style={{
-                            width: '100%', padding: '14px', fontSize: '1.1rem',
-                            backgroundColor: 'rgb(0, 0, 128)', color: 'white',
-                            border: 'none', borderRadius: '8px',
-                            cursor: 'pointer', fontWeight: 'bold',
-                            opacity: submitStatus === 'sending' ? 0.7 : 1,
-                            transition: 'all 0.3s'
-                        }}
-                    >
-                        {submitStatus === 'sending' ? 'Sending Inquiry...' : 'Submit Wholesale Request'}
-                    </button>
-
-                    {submitStatus === 'error' && (
-                        <p style={{ color: '#dc3545', textAlign: 'center', fontSize: '0.9rem', margin: 0 }}>Something went wrong. Please try again or contact us via email.</p>
-                    )}
-                </form>
-            )}
-        </div>
+                ) : (
+                    <form onSubmit={handleSubmit} className="card" style={{ display: 'grid', gap: '1.3rem', padding: 'clamp(1.4rem, 4vw, 2.6rem)' }}>
+                        <div className="field">
+                            <label className="field__label" htmlFor="ws-name">Business name</label>
+                            <input id="ws-name" className="input" type="text" required autoComplete="organization" placeholder="Your company name" value={formData.businessName} onChange={set('businessName')} />
+                        </div>
+                        <div className="field">
+                            <label className="field__label" htmlFor="ws-email">Business email</label>
+                            <input id="ws-email" className="input" type="email" required autoComplete="email" placeholder="email@company.com" value={formData.email} onChange={set('email')} />
+                        </div>
+                        <div className="field">
+                            <label className="field__label" htmlFor="ws-msg">Products and quantities</label>
+                            <textarea id="ws-msg" className="input" rows="5" required placeholder="Which products, and roughly how many?" value={formData.message} onChange={set('message')} style={{ resize: 'vertical' }} />
+                        </div>
+                        <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={submitStatus === 'sending'}>
+                            {submitStatus === 'sending' ? 'Sending…' : 'Send wholesale request'}
+                        </button>
+                        {submitStatus === 'error' && <p className="field__error" role="alert">That did not send. Please check your connection and try again.</p>}
+                    </form>
+                )}
+            </div>
+        </>
     );
 };
 

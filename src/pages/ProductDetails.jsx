@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
+import { Banknote, Leaf, Truck } from 'lucide-react';
 import { api, imageUrl, formatPrice } from '../api/client';
 import { useApp } from '../context/AppContext';
+import { isPhoto, toneFor } from '../data/lineup';
 import Skeleton from '../components/Skeleton';
 
 const ProductDetails = () => {
@@ -66,8 +68,8 @@ const ProductDetails = () => {
 
     if (loading) {
         return (
-            <div className="container" style={{ padding: '2rem 1rem' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '3rem' }}>
+            <div className="container" style={{ paddingBlock: '2rem' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(340px, 100%), 1fr))', gap: '3rem' }}>
                     <Skeleton height={480} radius={20} />
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                         <Skeleton width="35%" height={22} />
@@ -98,7 +100,7 @@ const ProductDetails = () => {
     const ratingValue = Number(product.rating || 0);
 
     return (
-        <div className="container" style={{ padding: '2rem 1rem 4rem' }}>
+        <div className="container" style={{ paddingBlock: '2rem 4rem' }}>
             <nav style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', fontSize: '0.9rem', gap: 12, flexWrap: 'wrap' }}>
                 <Link to="/shop" style={{ color: 'var(--color-text-muted)' }}>
                     ← Back to <span style={{ color: 'var(--color-primary)', fontWeight: 700 }}>Shop All</span>
@@ -110,17 +112,18 @@ const ProductDetails = () => {
                 </div>
             </nav>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '3rem' }}>
+            <div className="pdp">
                 <div>
-                    <div style={{ backgroundColor: 'var(--color-surface-alt)', borderRadius: 'var(--radius-lg)', padding: '2rem', display: 'grid', placeItems: 'center', minHeight: 420, border: '1px solid var(--color-border)' }}>
+                    <div className="pdp__stage" style={{ '--tone': toneFor(product.name, product.category) }}>
                         <img
+                            key={mainImage}
+                            className={isPhoto(mainImage) ? 'is-photo' : 'is-cutout'}
                             src={imageUrl(mainImage)}
                             alt={product.name}
                             // The hero image is what the visitor came to see, so it
                             // loads eagerly at high priority rather than lazily.
                             fetchPriority="high"
                             decoding="async"
-                            style={{ width: '80%', height: 'auto', objectFit: 'contain' }}
                         />
                     </div>
 
@@ -168,8 +171,8 @@ const ProductDetails = () => {
                         )}
                     </div>
 
-                    <h1 style={{ fontSize: 'clamp(1.6rem, 4vw, 2.2rem)', marginBottom: '1rem', lineHeight: 1.2, fontWeight: 800 }}>
-                        {product.name}{activeSize ? ` — ${activeSize.size}` : ''}
+                    <h1 className="display" style={{ fontSize: 'clamp(2.1rem, 4.4vw, 3.4rem)', marginBottom: '1rem' }}>
+                        {product.name}{activeSize ? `, ${activeSize.size}` : ''}
                     </h1>
 
                     <div style={{ marginBottom: '1.5rem', color: 'var(--color-text-muted)', lineHeight: 1.6 }}>
@@ -201,8 +204,9 @@ const ProductDetails = () => {
                                         style={{
                                             position: 'relative', padding: '14px 12px',
                                             borderRadius: 'var(--radius-md)', width: 122, textAlign: 'center',
-                                            border: `2px solid ${selectedSizeIndex === idx ? 'var(--color-primary)' : 'var(--color-border)'}`,
-                                            backgroundColor: 'var(--color-surface)',
+                                            border: `3px solid ${selectedSizeIndex === idx ? 'var(--line)' : 'var(--color-border)'}`,
+                                            backgroundColor: selectedSizeIndex === idx ? 'var(--lemon)' : 'var(--color-surface)',
+                                            color: selectedSizeIndex === idx ? 'var(--ink)' : 'inherit',
                                         }}
                                     >
                                         {s.label && (
@@ -227,7 +231,7 @@ const ProductDetails = () => {
                     )}
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: '1.5rem', flexWrap: 'wrap' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', border: '1.5px solid var(--color-border)', borderRadius: 'var(--radius-pill)', height: 52, background: 'var(--color-surface)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', border: '2.5px solid var(--line)', borderRadius: 16, height: 54, background: 'var(--color-surface)' }}>
                             <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))} disabled={quantity <= 1} aria-label="Decrease quantity" style={{ padding: '0 18px', fontSize: '1.2rem', height: '100%' }}>−</button>
                             <span aria-live="polite" style={{ padding: '0 6px', fontWeight: 700, minWidth: 34, textAlign: 'center' }}>{quantity}</span>
                             {/* Capped at available stock so the user can't queue up a
@@ -240,19 +244,19 @@ const ProductDetails = () => {
                             className="btn btn-accent btn-lg"
                             onClick={handleAddToCart}
                             disabled={!inStock || adding}
-                            style={{ flex: 1, minWidth: 200, height: 52 }}
+                            style={{ flex: 1, minWidth: 200, height: 54 }}
                         >
                             {!inStock ? 'Out of stock' : adding ? 'Adding…' : `Add to cart · ${formatPrice(unitPrice * quantity)}`}
                         </button>
                     </div>
 
                     <div style={{ display: 'flex', gap: 14, marginBottom: '2rem' }}>
-                        {[['🚚', 'Cash on delivery'], ['⚡', 'Fast dispatch'], ['🌿', 'Plant based']].map(([icon, label]) => (
-                            <div key={label} style={{ flex: 1, textAlign: 'center', padding: '14px 8px', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)' }}>
-                                <div style={{ fontSize: '1.4rem' }}>{icon}</div>
+                        {[[Banknote, 'Cash on delivery'], [Truck, 'Fast dispatch'], [Leaf, 'Plant based']].map((perk) => { const [Icon, label] = perk; return (
+                            <div key={label} style={{ flex: 1, textAlign: 'center', padding: '14px 8px', border: '2.5px solid var(--line)', borderRadius: 18, background: 'var(--color-surface)' }}>
+                                <Icon size={26} strokeWidth={2.2} style={{ margin: '0 auto' }} aria-hidden="true" />
                                 <div style={{ fontSize: '0.8rem', fontWeight: 700, marginTop: 4 }}>{label}</div>
                             </div>
-                        ))}
+                        ); })}
                     </div>
 
                     <div style={{ borderTop: '1px solid var(--color-border)' }}>
@@ -282,7 +286,7 @@ const ProductDetails = () => {
             </div>
 
             <section style={{ marginTop: '4rem', borderTop: '1px solid var(--color-border)', paddingTop: '2.5rem' }}>
-                <h2 className="section-title" style={{ fontSize: '1.7rem' }}>Customer reviews</h2>
+                <h2 className="section-title">Customer reviews</h2>
 
                 {product.reviews?.length > 0 ? (
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '1.5rem' }}>

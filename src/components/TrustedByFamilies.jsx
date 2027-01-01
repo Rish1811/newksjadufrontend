@@ -17,39 +17,20 @@ const TrustedByFamilies = () => {
     if (loading || reviews.length === 0) return null;
 
     return (
-        <section style={{ padding: '4.5rem 0', backgroundColor: '#111827', color: '#fff' }}>
+        <section className="reviews section">
             <div className="container">
-                <header style={{ textAlign: 'center', marginBottom: '3rem' }}>
-                    <h2 style={{ fontSize: 'clamp(1.9rem, 5vw, 3rem)', fontWeight: 800, fontFamily: "'Outfit', sans-serif", letterSpacing: '-0.02em' }}>
-                        Trusted by Families
-                    </h2>
-                    <p style={{ color: '#9ca3af', marginTop: 8 }}>Real reviews from real homes.</p>
-                </header>
+                <header className="head-row"><h2 className="display">Trusted by families</h2></header>
 
-                <div
-                    className="no-scrollbar"
-                    style={{ display: 'flex', gap: 20, overflowX: 'auto', paddingBottom: 16, scrollSnapType: 'x mandatory' }}
-                >
+                <div className="rail no-scrollbar">
                     {reviews.map((review, idx) => {
                         const photo = review.images?.[0];
                         return (
                             <article
                                 key={idx}
-                                style={{
-                                    // Was a fixed 450px, which overflowed every phone screen.
-                                    minWidth: 'min(430px, 86vw)',
-                                    backgroundColor: '#1f2937',
-                                    borderRadius: 22,
-                                    overflow: 'hidden',
-                                    display: 'flex',
-                                    minHeight: 250,
-                                    border: '1px solid rgba(255,255,255,0.06)',
-                                    flexShrink: 0,
-                                    scrollSnapAlign: 'start',
-                                }}
+                                className="review"
                             >
                                 {photo && (
-                                    <div style={{ width: '38%', flexShrink: 0, position: 'relative', background: '#111827' }}>
+                                    <div style={{ width: '38%', flexShrink: 0, position: 'relative', background: 'var(--sky-soft)' }}>
                                         <img
                                             src={imageUrl(photo)}
                                             alt=""
@@ -67,13 +48,13 @@ const TrustedByFamilies = () => {
                                 )}
 
                                 <div style={{ flex: 1, padding: 22, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-                                    <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: 10, lineHeight: 1.35 }}>
+                                    <h3 style={{ fontSize: '1.25rem', fontWeight: 800, marginBottom: 10, lineHeight: 1.35 }}>
                                         {review.title || 'Loved it'}
                                     </h3>
                                     <p
                                         style={{
                                             fontSize: '0.9rem',
-                                            color: '#9ca3af',
+                                            color: '#46507f',
                                             lineHeight: 1.6,
                                             flex: 1,
                                             overflow: 'hidden',
@@ -89,14 +70,14 @@ const TrustedByFamilies = () => {
                                         <div style={{ fontWeight: 700, marginBottom: 6 }}>{review.user}</div>
                                         <div style={{ display: 'flex', gap: 3, alignItems: 'center' }} aria-label={`${review.rating} out of 5 stars`}>
                                             {[...Array(5)].map((_, i) => (
-                                                <span key={i} aria-hidden="true" style={{ color: i < review.rating ? '#fbbf24' : '#4b5563', fontSize: '1rem' }}>★</span>
+                                                <span key={i} aria-hidden="true" style={{ color: i < review.rating ? '#d98a00' : '#c5cbe3', fontSize: '1rem' }}>★</span>
                                             ))}
                                         </div>
                                         {/* The review names a product, so let people go straight to it. */}
                                         {review.productId && (
                                             <Link
                                                 to={`/product/${review.productId}`}
-                                                style={{ display: 'inline-block', marginTop: 10, fontSize: '0.82rem', color: '#93c5fd', textDecoration: 'underline' }}
+                                                style={{ display: 'inline-block', marginTop: 10, fontSize: '0.82rem', color: '#1230d6', textDecoration: 'underline' }}
                                             >
                                                 {review.productName}
                                             </Link>

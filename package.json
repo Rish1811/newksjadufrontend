@@ -10,6 +10,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/figtree": "^6.0.1",
+    "@fontsource/caveat-brush": "^6.0.1",
+    "@fontsource/lilita-one": "^6.0.0",
     "@react-oauth/google": "^0.13.5",
     "lucide-react": "^1.11.0",
     "react": "^19.2.0",

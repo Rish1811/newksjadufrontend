@@ -47,7 +47,7 @@ const PolicyPage = () => {
 
     return (
         <article style={{ maxWidth: 820, margin: '3rem auto 4rem', padding: '0 1.5rem' }}>
-            <h1 style={{ fontSize: 'clamp(1.7rem, 4vw, 2.3rem)', fontWeight: 800, marginBottom: '1.75rem' }}>
+            <h1 className="section-title" style={{ marginBottom: '1.75rem' }}>
                 {policy?.title}
             </h1>
 

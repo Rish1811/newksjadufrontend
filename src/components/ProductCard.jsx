@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { imageUrl, formatPrice } from '../api/client';
 import { useApp } from '../context/AppContext';
+import { isPhoto, toneFor } from '../data/lineup';
 
 /** Five stars filled to the nearest half, from the product's real rating. */
 const Stars = ({ rating = 0, count = 0 }) => {
@@ -58,35 +59,18 @@ const ProductCard = ({ _id, name, price, image, rating = 0, numReviews = 0, cate
 
     return (
         <article className="product-card">
-            <Link
-                to={`/product/${_id}`}
-                style={{ position: 'relative', height: 250, overflow: 'hidden', display: 'block', background: 'var(--color-surface-alt)' }}
-            >
+            <Link to={`/product/${_id}`} className="product-card__media" style={{ '--tone': toneFor(name, category) }}>
                 {!imageLoaded && <span className="skeleton" style={{ position: 'absolute', inset: 0 }} />}
                 <img
                     src={imageUrl(displayImage)}
                     alt={name}
                     loading="lazy"
                     decoding="async"
-                    style={{
-                        height: '100%',
-                        width: '100%',
-                        objectFit: 'cover',
-                        transition: 'opacity 300ms ease, transform 400ms ease',
-                        opacity: imageLoaded ? 1 : 0,
-                    }}
+                    className={isPhoto(displayImage) ? 'is-photo' : 'is-cutout'}
+                    style={{ opacity: imageLoaded ? 1 : 0 }}
                     onLoad={() => setImageLoaded(true)}
                     onError={(e) => { e.currentTarget.src = '/logo.png'; setImageLoaded(true); }}
                 />
-
-                {category && (
-                    <span
-                        className="badge"
-                        style={{ position: 'absolute', top: 12, left: 12, background: 'var(--color-surface)', color: 'var(--color-accent)', boxShadow: 'var(--shadow-xs)' }}
-                    >
-                        {category}
-                    </span>
-                )}
 
                 {outOfStock && (
                     <span className="badge badge--danger" style={{ position: 'absolute', top: 12, right: 12 }}>Out of stock</span>
@@ -99,12 +83,12 @@ const ProductCard = ({ _id, name, price, image, rating = 0, numReviews = 0, cate
             <div style={{ padding: '1.1rem 1.25rem', textAlign: 'left', display: 'flex', flexDirection: 'column', flex: 1, gap: 8 }}>
                 <Stars rating={rating} count={numReviews} />
 
-                <h3 style={{ fontSize: '1rem', fontWeight: 600, lineHeight: 1.3, minHeight: '2.6em', overflow: 'hidden' }}>
+                <h3 style={{ fontSize: '1.1rem', fontWeight: 800, lineHeight: 1.3, minHeight: '2.6em', overflow: 'hidden' }}>
                     <Link to={`/product/${_id}`}>{name}</Link>
                 </h3>
 
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
-                    <span style={{ fontSize: '1.2rem', fontWeight: 800 }}>{formatPrice(displayPrice)}</span>
+                    <span style={{ fontSize: '1.45rem', fontWeight: 800 }}>{formatPrice(displayPrice)}</span>
                     {originalPrice && (
                         <>
                             <span style={{ fontSize: '0.85rem', textDecoration: 'line-through', color: 'var(--color-text-faint)' }}>
@@ -123,22 +107,9 @@ const ProductCard = ({ _id, name, price, image, rating = 0, numReviews = 0, cate
                                 type="button"
                                 aria-pressed={selectedSizeIndex === idx}
                                 onClick={() => setSelectedSizeIndex(idx)}
-                                style={{
-                                    padding: '7px 14px',
-                                    border: `1.5px solid ${selectedSizeIndex === idx ? 'var(--color-highlight)' : 'var(--color-border)'}`,
-                                    backgroundColor: selectedSizeIndex === idx ? 'var(--color-highlight)' : 'var(--color-surface)',
-                                    color: selectedSizeIndex === idx ? 'var(--color-on-highlight)' : 'var(--color-text-muted)',
-                                    borderRadius: 'var(--radius-md)',
-                                    fontSize: '0.85rem',
-                                    fontWeight: 700,
-                                    transition: 'var(--transition)',
-                                    display: 'flex',
-                                    flexDirection: 'column',
-                                    alignItems: 'center',
-                                    lineHeight: 1.2,
-                                }}
+                                className="size-btn"
                             >
-                                {s.label && <span style={{ fontSize: '0.6rem', textTransform: 'uppercase', opacity: 0.85 }}>{s.label}</span>}
+                                {s.label && <small>{s.label}</small>}
                                 <span>{s.size}</span>
                             </button>
                         ))}
